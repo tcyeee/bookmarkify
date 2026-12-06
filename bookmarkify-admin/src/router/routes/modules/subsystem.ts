@@ -18,6 +18,15 @@ const routes: RouteRecordRaw[] = [
           title: 'Agent-Tools',
         },
       },
+      {
+        name: 'TokenUserProfiles',
+        path: '/subsystem/token-users',
+        component: () => import('#/views/subsystem/token-users/index.vue'),
+        meta: {
+          icon: 'lucide:users',
+          title: 'Token 用户画像',
+        },
+      },
     ],
   },
 ];
