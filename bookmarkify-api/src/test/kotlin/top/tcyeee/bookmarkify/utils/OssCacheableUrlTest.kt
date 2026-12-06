@@ -80,11 +80,11 @@ class OssCacheableUrlTest {
 
     @Test
     fun `immutable objects route through the proxy without a signature`() {
-        OssUtils.initProxyDomain("https://cdn.bookmarkify.cc")
+        OssUtils.initProxyDomain("https://bookmarkify.viii.me")
 
         val url = OssUtils.signAsset("scrapper/asset/abc123", 64, immutable = true, mime = "image/png")
 
-        assertEquals("https://cdn.bookmarkify.cc/oss/scrapper/asset/abc123?w=64&h=64", url)
+        assertEquals("https://bookmarkify.viii.me/oss/scrapper/asset/abc123?w=64&h=64", url)
     }
 
     /**
@@ -93,7 +93,7 @@ class OssCacheableUrlTest {
      */
     @Test
     fun `the proxy url is byte-identical across calls`() {
-        OssUtils.initProxyDomain("https://cdn.bookmarkify.cc")
+        OssUtils.initProxyDomain("https://bookmarkify.viii.me")
 
         val first = OssUtils.signAsset("scrapper/asset/abc123", 256, immutable = true, mime = "image/png")
         val second = OssUtils.signAsset("scrapper/asset/abc123", 256, immutable = true, mime = "image/png")
@@ -111,11 +111,11 @@ class OssCacheableUrlTest {
      */
     @Test
     fun `covers carry width only so nginx picks lfit`() {
-        OssUtils.initProxyDomain("https://cdn.bookmarkify.cc")
+        OssUtils.initProxyDomain("https://bookmarkify.viii.me")
 
         val url = OssUtils.signCover("scrapper/asset/cover1", mime = "image/png", immutable = true)
 
-        assertEquals("https://cdn.bookmarkify.cc/oss/scrapper/asset/cover1?w=640", url)
+        assertEquals("https://bookmarkify.viii.me/oss/scrapper/asset/cover1?w=640", url)
     }
 
     /**
@@ -124,11 +124,11 @@ class OssCacheableUrlTest {
      */
     @Test
     fun `unprocessable formats reach the proxy without size params`() {
-        OssUtils.initProxyDomain("https://cdn.bookmarkify.cc")
+        OssUtils.initProxyDomain("https://bookmarkify.viii.me")
 
         val svg = OssUtils.signAsset("scrapper/asset/logo", 64, immutable = true, mime = "image/svg+xml")
 
-        assertEquals("https://cdn.bookmarkify.cc/oss/scrapper/asset/logo", svg)
+        assertEquals("https://bookmarkify.viii.me/oss/scrapper/asset/logo", svg)
     }
 
     /**
@@ -140,7 +140,7 @@ class OssCacheableUrlTest {
      */
     @Test
     fun `mutable objects never reach the proxy`() {
-        OssUtils.initProxyDomain("https://cdn.bookmarkify.cc")
+        OssUtils.initProxyDomain("https://bookmarkify.viii.me")
 
         val url = OssUtils.signAsset("screenshot/page1", 640, immutable = false, mime = "image/png")
 
@@ -152,9 +152,24 @@ class OssCacheableUrlTest {
      */
     @Test
     fun `foreign urls are returned untouched`() {
-        OssUtils.initProxyDomain("https://cdn.bookmarkify.cc")
+        OssUtils.initProxyDomain("https://bookmarkify.viii.me")
 
         val ref = "https://example.com/logo.png"
         assertEquals(ref, OssUtils.signAsset(ref, 64, immutable = true, mime = "image/png"))
+    }
+
+    @Test
+    fun `stored asset urls survive the domain migration`() {
+        OssUtils.initProxyDomain("https://bookmarkify.viii.me")
+        val expected = "https://bookmarkify.viii.me/oss/avatar/abc?w=64&h=64"
+        val legacyUrls = listOf(
+            "https://cdn.bookmarkify.cc/avatar/abc?Expires=1",
+            "https://bookmarkify.cc/oss/avatar/abc?w=256",
+        )
+        for (ref in legacyUrls) {
+            assertEquals(expected, OssUtils.signAsset(ref, 64, immutable = true, mime = "image/png"))
+        }
+        val page = "https://bookmarkify.cc/welcome"
+        assertEquals(page, OssUtils.signAsset(page, 64, immutable = true, mime = "image/png"))
     }
 }

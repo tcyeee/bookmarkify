@@ -79,7 +79,7 @@ class OssUtils {
         private lateinit var customDomain: String
 
         /**
-         * 自建缓存代理的根地址（形如 `https://cdn.bookmarkify.cc`），空串表示未启用。
+         * 自建缓存代理的根地址（形如 `https://bookmarkify.viii.me`），空串表示未启用。
          *
          * 不用 lateinit：这东西缺省就该是"关闭"，而不是"没初始化就炸"。[initDomain] 是被单测
          * 直接调用的，跟着加一个必须初始化的字段会让那些用例全红。
@@ -90,8 +90,8 @@ class OssUtils {
          * 代理挂载的路径前缀。对应 nginx 里那个 `location ^~ /oss/`。
          *
          * 用前缀而不是直接挂域名根下，是为了让这层能寄生在**任何一个已有 vhost** 上而不跟它
-         * 打架 —— 首发就是挂在 `bookmarkify.cc` 上（那里的 `location /` 是 Nuxt 静态站）。
-         * 日后若把 `cdn.bookmarkify.cc` 从 OSS 迁到我方 nginx，这个前缀同样让"代理"与
+         * 打架 —— 生产配置挂在 `bookmarkify.viii.me` 上（那里的 `location /` 是 Nuxt 静态站）。
+         * 日后若把 `cdn.viii.me` 从 OSS 迁到我方 nginx，这个前缀同样让"代理"与
          * "签名地址原样透传给 OSS"两条路可以共存于一个域名下。
          */
         const val OSS_PROXY_PATH: String = "/oss"
@@ -341,7 +341,10 @@ class OssUtils {
                 proxyDomain.takeIf { it.isNotBlank() },
                 domain,
             ).mapNotNull { runCatching { URI(it).host?.lowercase() }.getOrNull() }
-            if (host !in ownHosts) return null
+            // 存量完整 URL 仍按对象 key 重新签发。旧主站只在 /oss/ 下代理图片。
+            val legacyAsset = host == "cdn.bookmarkify.cc" ||
+                (host == "bookmarkify.cc" && parsedUrl.path.startsWith("$OSS_PROXY_PATH/"))
+            if (host !in ownHosts && !legacyAsset) return null
             return parsedUrl.path.removePrefix("/")
                 .removePrefix("${OSS_PROXY_PATH.removePrefix("/")}/")
                 .substringBefore("?")

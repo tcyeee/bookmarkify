@@ -1,7 +1,7 @@
 {
   "name": "bookmarkify-admin",
   "version": "5.5.9",
-  "homepage": "https://bookmarkify.cc",
+  "homepage": "https://bookmarkify.viii.me",
   "license": "MIT",
   "type": "module",
   "scripts": {

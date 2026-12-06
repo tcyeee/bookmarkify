@@ -69,7 +69,7 @@ let loadSeq = 0;
 const share = computed<null | UserShareAdminVO>(() => detail.value?.share ?? props.row ?? null);
 const statusTag = computed(() => shareStatusMeta(share.value?.status));
 const bookmarks = computed(() => detail.value?.bookmarks ?? []);
-const shareUrl = computed(() => (share.value ? `https://bookmarkify.cc/share/${share.value.id}` : ""));
+const shareUrl = computed(() => (share.value ? `https://bookmarkify.viii.me/share/${share.value.id}` : ""));
 
 async function load(id: string) {
   const seq = ++loadSeq;

@@ -16,7 +16,7 @@ export function randomId() {
 
 // 后端 bookmark.url_full 存的是「用户给的原始网址」，用户手输时常常省略协议（github.com/tcyeee）。
 // 这种字符串直接塞进 href / window.open 会被浏览器当成站内相对路径，点开变成
-// https://bookmarkify.cc/github.com/tcyeee。凡是把书签地址当跳转目标用的地方都要过这一层。
+// https://bookmarkify.viii.me/github.com/tcyeee。凡是把书签地址当跳转目标用的地方都要过这一层。
 const HAS_SCHEME_RE = /^[a-z][a-z0-9+.-]*:(?!\d)/i
 // 内网/本地地址：这类站点基本没有证书，补 https 必定连不上，补 http 才有意义
 const LOCAL_HOST_RE = /^(localhost|127\.\d+\.\d+\.\d+|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+)(:|\/|$)/i
@@ -27,7 +27,7 @@ const LOCAL_HOST_RE = /^(localhost|127\.\d+\.\d+\.\d+|10\.\d+\.\d+\.\d+|192\.168
 // 存储型 XSS 的执行权交给任何一个分享者。名单外的一律换成 about:blank：
 // 返回空串会让 <a href=""> 点击后重载当前页，about:blank 才是「这里什么都没有」的诚实表达。
 // 顺带一提，javascript: 书签本来也只有拖进浏览器书签栏才有意义，
-// 从站内 <a> 点开只会在 bookmarkify.cc 自己的上下文里执行——放行它一点功能都换不来。
+// 从站内 <a> 点开只会在 bookmarkify.viii.me 自己的上下文里执行——放行它一点功能都换不来。
 const SAFE_SCHEMES = new Set(['http:', 'https:', 'mailto:', 'tel:'])
 const BLOCKED_HREF = 'about:blank'
 

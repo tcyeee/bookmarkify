@@ -83,7 +83,7 @@ jobs:
         working-directory: bookmarkify-admin
         run: pnpm build
 
-      # rsync the static output to the dir nginx serves for admin.bookmarkify.cc
+      # rsync the static output to the dir nginx serves for admin.bookmarkify.viii.me
       # (/home/ubuntu/www → /var/www in the nginx container). --delete keeps it in sync.
       - name: Deploy to server (rsync)
         env:

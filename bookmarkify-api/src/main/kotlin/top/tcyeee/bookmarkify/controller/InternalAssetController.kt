@@ -39,7 +39,7 @@ import top.tcyeee.bookmarkify.utils.OssUtils
  * 这个端点绕过了 Sa-Token（见 `SaTokenConfigure` 的 excludePathPatterns），所以自己得把门看住。
  * 每一道挡的都是不同的东西：
  *
- * 1. **共享密钥** —— 挡住公网。`bookmarkify.cc` 上那条 nginx 规则会把 `/api/` 前缀下的一切
+ * 1. **共享密钥** —— 挡住公网。`bookmarkify.viii.me` 上那条 nginx 规则会把 `/api/` 前缀下的一切
  *    整体转发到本服务，也就是说这个路径事实上可以从公网够到。没有这道门，任何人都能绕开缓存直接触发
  *    OSS 读取和图片处理，**按次计费**，正是这套东西要消灭的开销。
  * 2. **账本校验** —— 挡住乱猜 key。只有 `oss_object` 里有记录的对象才给读，否则 404。
@@ -137,11 +137,6 @@ class InternalAssetController(
          * 从前这里是一行硬编码加一句「与 `SiteAssetResolver.renderSize` 保持一致」的注释，
          * 而注释拦不住任何人改那个函数。剩下三个是本控制器之外的固定用途：
          * 128 = 后台头像与对象预览，300 = 用户头像，640 = [OssUtils.COVER_WIDTH]。
-         *
-         * **nginx 的 `map` 白名单仍是手抄的第三份**（配置文件读不到 Kotlin 常量），
-         * 见 `deploy/nginx/file.bookmakify.cc.conf`。名单对不上不会报错，只会让那个尺寸
-         * 退化成原图直出（多下几百 KB 且无任何症状）—— 与 [OssUtils.canImageProcess]
-         * 对 SVG/ICO 的处理同方向。
          */
         val ALLOWED_SIZES: Set<Int> = AssetUrlSigner.ICON_SIZES + setOf(128, 300, OssUtils.COVER_WIDTH)
     }

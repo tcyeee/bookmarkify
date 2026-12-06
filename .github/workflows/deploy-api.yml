@@ -139,7 +139,7 @@ jobs:
             # deleted with the anonymous-session flow — it was only ever matching that fallback.)
             #
             # /internal/ is not reachable from the public internet: nginx returns 404 for
-            # /api/internal/ (see deploy/nginx/bookmakify.cc.conf). This curl is on the host, direct
+            # /api/internal/ (see deploy/nginx/bookmarkify.viii.me.conf). This curl is on the host, direct
             # to the container's mapped port, so it bypasses nginx.
             ok=0
             for i in $(seq 1 40); do

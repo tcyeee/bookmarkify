@@ -39,7 +39,7 @@ services:
       # --- File storage ---
       LOG_DIR: /opt/bookmarkify/logs
       FILE_UPLOAD_DIR: /opt/bookmarkify/file/
-      FILE_UPLOAD_PREFIX: https://cdn.bookmarkify.cc
+      FILE_UPLOAD_PREFIX: https://cdn.viii.me
       # --- WeChat Work email API (secrets from .env) ---
       BOOKMARKIFY_WECHAT_WORK_CORPID: ${BOOKMARKIFY_WECHAT_WORK_CORPID}
       BOOKMARKIFY_WECHAT_WORK_CORPSECRET: ${BOOKMARKIFY_WECHAT_WORK_CORPSECRET}
@@ -50,7 +50,7 @@ services:
       BOOKMARKIFY_ALIYUN_OSS_ACCESS_KEY_ID: ${OSS_ACCESS_KEY_ID}
       BOOKMARKIFY_ALIYUN_OSS_ACCESS_KEY_SECRET: ${OSS_ACCESS_KEY_SECRET}
       BOOKMARKIFY_ALIYUN_OSS_BUCKET_NAME: ${OSS_BUCKET}
-      BOOKMARKIFY_ALIYUN_OSS_DOMAIN: https://cdn.bookmarkify.cc
+      BOOKMARKIFY_ALIYUN_OSS_DOMAIN: https://cdn.viii.me
       # --- 自建缓存代理（省掉按次计费的 OSS GET 与图片处理，详见 deploy/nginx/oss-cache-proxy.conf）---
       # 留空 = 关闭，一切按签名直连 OSS。开启顺序不能反：nginx 那份 /oss/ 配置必须先装好并 reload，
       # 先开这个开关会让全站图片 404。

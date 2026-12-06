@@ -281,7 +281,7 @@ onBeforeUnmount(closeCrawlSocket);
             maxlength="100000"
             show-word-limit
             resize="vertical"
-            placeholder="例如：\n今天看到一篇很棒的文章 https://example.com/article\n工具地址：https://bookmarkify.cc\n也支持带有 Markdown 链接的文本 [OpenAI](https://openai.com)" />
+            placeholder="例如：\n今天看到一篇很棒的文章 https://example.com/article\n工具地址：https://bookmarkify.viii.me\n也支持带有 Markdown 链接的文本 [OpenAI](https://openai.com)" />
           <div class="step-actions">
             <ElButton type="primary" :loading="extracting" @click="extractLinks">
               提交给 AI，提取链接
