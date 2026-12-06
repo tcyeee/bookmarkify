@@ -28,14 +28,14 @@ pnpm generate             # static site generation → .output/public
 
 ## Deployment
 
-Deployed as a **static site** (`nuxt generate` → `.output/public`) served directly by nginx — there is no Node/Docker runtime in production. CI (`.github/workflows/deploy-web.yml`, monorepo root) builds on push to the `prod` branch, rsyncs `.output/public` to `/home/ubuntu/www/bookmarkify-web/` on the server (nginx `location /` serves it with a `/200.html` SPA fallback), then notifies WeChat via Server酱. The workflow sets `NUXT_BACKEND=https://bookmarkify.cc` and `nuxt.config.ts` derives the public `apiBase` (`https://bookmarkify.cc/api`) and `wsBase` (`wss://bookmarkify.cc`) from it; both are baked into the static output at build time.
+Deployed as a **static site** (`nuxt generate` → `.output/public`) served directly by nginx — there is no Node/Docker runtime in production. CI (`.github/workflows/deploy-web.yml`, monorepo root) builds on push to the `prod` branch, rsyncs `.output/public` to `/home/ubuntu/www/bookmarkify-web/` on the server (nginx `location /` serves it with a `/200.html` SPA fallback), then notifies WeChat via Server酱. The workflow sets `NUXT_BACKEND=https://bookmarkify.viii.me` and `nuxt.config.ts` derives the public `apiBase` (`https://bookmarkify.viii.me/api`) and `wsBase` (`wss://bookmarkify.viii.me`) from it; both are baked into the static output at build time.
 
 ### Shipping a new version to already-open tabs
 
 Three pieces that only work as a set — this is a launchpad users leave open for days, so "they'll refresh eventually" is not a strategy.
 
 - **The deploy is two rsync passes, and the order is load-bearing.** `_nuxt/` goes first **without** `--delete` (content-hashed names never collide, so adding is always safe), everything else after **with** `--delete`. Keeping the previous build's chunks alive is what stops an open tab from breaking mid-upgrade: it lazy-loads a route chunk that no longer exists, `try_files` hands it `/200.html`, and the dynamic import dies on the MIME type rather than on a clean 404. Assets-before-HTML also closes the reverse window, where fresh HTML references a chunk that hasn't landed. A `find -mtime +14` sweep collects the old ones; `rsync -a` rewrites the mtime of every file it ships, so a chunk the current build still references never ages out.
-- **nginx caching is layered by path** (`deploy/nginx/bookmakify.cc.conf`): `/_nuxt/` is `immutable` for a year, `/_nuxt/builds/latest.json` is `no-store`, everything else is `no-cache`. Before this the file had **no** cache headers at all, so HTML fell to browser heuristic caching and a user could hard-refresh and still get an `index.html` pointing at chunks the next deploy had already replaced. **The `no-cache` must sit on `location /` itself, not on a `~* \.html$` regex location** — `try_files` only performs an internal redirect for its *last* argument; earlier ones (`$uri/index.html`, which is what the homepage hits) are processed in the current context and never re-match, so the regex form silently leaves `/` with no header at all. Verify with `curl -I https://bookmarkify.cc/` — exactly one `Cache-Control` per response (two means an `expires` directive is fighting an `add_header`).
+- **nginx caching is layered by path** (`deploy/nginx/bookmarkify.viii.me.conf`): `/_nuxt/` is `immutable` for a year, `/_nuxt/builds/latest.json` is `no-store`, everything else is `no-cache`. Before this the file had **no** cache headers at all, so HTML fell to browser heuristic caching and a user could hard-refresh and still get an `index.html` pointing at chunks the next deploy had already replaced. **The `no-cache` must sit on `location /` itself, not on a `~* \.html$` regex location** — `try_files` only performs an internal redirect for its *last* argument; earlier ones (`$uri/index.html`, which is what the homepage hits) are processed in the current context and never re-match, so the regex form silently leaves `/` with no header at all. Verify with `curl -I https://bookmarkify.viii.me/` — exactly one `Cache-Control` per response (two means an `expires` directive is fighting an `add_header`).
 - **Detection is Nuxt's app manifest, retimed.** Every build emits `_nuxt/builds/latest.json` with a fresh `buildId`; Nuxt's built-in `check-outdated-build.client` polls it and fires `app:manifest:update`, whose default handler hard-reloads **on the next route navigation**. That default is nearly useless here — the desktop is effectively one page (`/`), so navigation may never happen. `plugins/version.client.ts` adds the missing triggers: `experimental.checkOutdatedBuildInterval` drops 1h → 5min, a `visibilitychange` listener re-checks whenever the tab comes back to the foreground (timers are throttled while hidden, and returning to the tab is also the moment no drag or input is in flight), and the outcome splits by visibility — a hidden page reloads silently, a visible one only gets a toast, because yanking the page out from under someone mid-drag is worse than staying a version behind.
 
 There is no test runner or lint script configured in `package.json`. No tests exist in the repo. `pnpm typecheck` (`nuxt typecheck`) is clean (0 errors) and **runs in CI before the build** — a failure there blocks the deploy. It has to be a separate step because `nuxt generate` does not type check at all (vite strips types without reading them), so without it a broken type ships silently.
@@ -49,7 +49,7 @@ Copy `.env.example` to `.env`:
 | Variable | Purpose | Default |
 |---|---|---|
 | `NUXT_BACKEND` | Backend origin — the **only** switch for which backend to hit. REST and WebSocket are both derived from it in `nuxt.config.ts`: remote values get `/api` appended for REST (nginx strips it again), local ones don't; `wsBase` is the same origin with `http`→`ws`. Pass an origin only — no `/api`, no `/ws`. | `http://127.0.0.1:8001` |
-| `NUXT_PUBLIC_SITE_URL` | Public site URL (SEO/canonical) | `https://bookmarkify.cc` |
+| `NUXT_PUBLIC_SITE_URL` | Public site URL (SEO/canonical) | `https://bookmarkify.viii.me` |
 | `NUXT_PUBLIC_GOOGLE_CLIENT_ID` | Google OAuth client ID | — |
 | `NUXT_PUBLIC_GITHUB_CLIENT_ID` | GitHub OAuth client ID | — |
 
@@ -145,7 +145,7 @@ Pinia stores, `@vueuse/core` composables, and Vue components are auto-imported b
 
 ## Notes
 
-- `public/upload/` and `server/routes/upload/[...path].ts` are dev-only static file proxies; production serves files from `https://cdn.bookmarkify.cc` (see `server/config/image.config.ts`).
+- `public/upload/` and `server/routes/upload/[...path].ts` are dev-only static file proxies; production serves files from `https://cdn.viii.me` (see `server/config/image.config.ts`).
 - `pages/market.vue` is a stub; not yet implemented.
 - `AGENTS.md` documents per-domain agent roles (UI, state, API, styling, auth) with deeper conventions for each — useful when scoping a task to one area.
 - `api.md` describes the backend API surface this client consumes.

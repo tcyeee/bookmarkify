@@ -14,7 +14,7 @@ export const overridesPreferences = defineOverridesPreferences({
   },
   copyright: {
     companyName: '书签鸭',
-    companySiteLink: 'https://bookmarkify.cc',
+    companySiteLink: 'https://bookmarkify.viii.me',
     date: '2026',
   },
   navigation: {

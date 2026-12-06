@@ -31,7 +31,7 @@ import { FilterBar, FilterItem, useAutoSearch } from '#/components/filter-bar';
 import FeedbackDetailDialog from './FeedbackDetailDialog.vue';
 
 /** 生产环境下这个公开接口的完整地址；本地开发经 Vite 代理时用相对路径也可 */
-const SUBMIT_ENDPOINT = 'https://bookmarkify.cc/api/feedback/submit';
+const SUBMIT_ENDPOINT = 'https://bookmarkify.viii.me/api/feedback/submit';
 
 // ── 所属产品 ───────────────────────────────────────────────────────────
 const targets = ref<FeedbackTargetVO[]>([]);

@@ -35,7 +35,7 @@ import org.springframework.web.bind.annotation.RestController
  * ## 为什么挂在 /internal/ 下
  *
  * nginx 把 `/api/` 前缀下的一切整体转发到本服务，只对 `/api/internal/` 显式 `return 404`（见
- * `deploy/nginx/bookmakify.cc.conf`）。放在这个前缀下，公网够不到，而 CI 与 Compose 都是在
+ * `deploy/nginx/bookmarkify.viii.me.conf`）。放在这个前缀下，公网够不到，而 CI 与 Compose 都是在
  * 宿主机上直连 `127.0.0.1:7001`，照样用得上。健康信息不该对公网开放——"哪个依赖挂了"是
  * 攻击者最想知道的那类信息。该前缀另已被排除在 Sa-Token 鉴权之外（见 `SaTokenConfigure`）。
  */

@@ -25,7 +25,7 @@ class AuthHandshakeInterceptorTest {
     private fun handshake(query: String?): Pair<Boolean, Int> {
         val servletRequest = MockHttpServletRequest("GET", "/ws").apply {
             if (query != null) queryString = query
-            serverName = "bookmarkify.cc"
+            serverName = "bookmarkify.viii.me"
         }
         val servletResponse = MockHttpServletResponse()
         val request: ServerHttpRequest = ServletServerHttpRequest(servletRequest)

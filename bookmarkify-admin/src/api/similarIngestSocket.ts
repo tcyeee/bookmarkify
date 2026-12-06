@@ -22,7 +22,7 @@ export function createIngestSocket(
   onUpdate: (update: IngestUpdate) => void,
 ): IngestSocketHandle {
   const token = useAccessStore().accessToken ?? '';
-  // dev: ws://localhost:5173/ws -> vite 代理到 :8001；prod: wss://admin.bookmarkify.cc/ws -> nginx 代理
+  // dev: ws://localhost:5173/ws -> vite 代理到 :8001；prod: wss://admin.bookmarkify.viii.me/ws -> nginx 代理
   const wsBase = window.location.origin.replace(/^http/, 'ws');
   const url = `${wsBase}/ws?token=${encodeURIComponent(token)}&realm=ADMIN`;
 

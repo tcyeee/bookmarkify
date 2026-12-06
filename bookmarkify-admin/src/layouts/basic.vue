@@ -53,7 +53,7 @@ const notifications = ref<NotificationItem[]>([
     isRead: false,
     message: "访问书签鸭官网了解最新功能。",
     title: "书签鸭官网",
-    link: "https://bookmarkify.cc",
+    link: "https://bookmarkify.viii.me",
   },
 ]);
 

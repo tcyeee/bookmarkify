@@ -1,7 +1,7 @@
 // GoatCounter 埋点（自托管，按 Host 路由）。
 //
 // 脚本与上报端点走「同源首方」相对路径 /count.js 与 /count，由 nginx
-// (bookmakify.cc.conf) 代理到 goatcounter 容器，因此页面不暴露第三方域名。
+// (bookmarkify.viii.me.conf) 代理到 goatcounter 容器，因此页面不暴露第三方域名。
 //
 // 所有埋点逻辑收口在本插件：业务代码只调用 useNuxtApp().$track('event-name')，
 // 不直接触碰 GoatCounter API。dev / localhost 下天然 no-op（不加载脚本，

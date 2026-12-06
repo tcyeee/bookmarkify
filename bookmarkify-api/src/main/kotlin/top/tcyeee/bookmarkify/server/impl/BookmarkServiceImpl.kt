@@ -682,7 +682,7 @@ class BookmarkServiceImpl(
         // 用户与书签的关联记录（bookmark_user_link），保存该用户自定义的完整 URL、标题、描述等个性化数据。
         // 存 urlRaw 而不是入参 url：两者的差别只有「协议头补全」这一步，参数一个不少。用户手输
         // 时省略协议是常态（github.com/tcyeee），存原样的话这一列就不是个可跳转的地址，前端把它
-        // 放进 href 会被当成站内相对路径，点开变成 https://bookmarkify.cc/github.com/tcyeee。
+        // 放进 href 会被当成站内相对路径，点开变成 https://bookmarkify.viii.me/github.com/tcyeee。
         val userLink = BookmarkEntity(bookmarkUrl.urlRaw, uid, nodeEntity.id, bookmark)
 
         // 4. 布局节点与用户关联原子写入，见 insertNodeAndLink。
